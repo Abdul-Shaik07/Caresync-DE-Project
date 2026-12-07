@@ -54,7 +54,7 @@
 							"type": "ExecutePipeline",
 							"dependsOn": [
 								{
-									"activity": "Script1",
+									"activity": "Insert In Progress",
 									"dependencyConditions": [
 										"Succeeded"
 									]
@@ -74,12 +74,16 @@
 									"table_id": {
 										"value": "@item().table_id",
 										"type": "Expression"
+									},
+									"adf_run_id": {
+										"value": "@pipeline().parameters.adf_run_id",
+										"type": "Expression"
 									}
 								}
 							}
 						},
 						{
-							"name": "Script1",
+							"name": "Insert In Progress",
 							"type": "Script",
 							"dependsOn": [],
 							"policy": {
@@ -99,7 +103,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "INSERT into ctrl.audit_log(adf_run_id, table_id, stage, status, start_time) VALUES ('a1', @{item().table_id}, 'SOURCE_TO_SILVER', 'IN_PROGRESS', SYSCUTCDATETIME())",
+											"value": "INSERT into ctrl.audit_log(adf_run_id, table_id, stage, status, start_time) VALUES ('@{pipeline().parameters.adf_run_id}', @{item().table_id}, 'SOURCE_TO_SILVER', 'IN_PROGRESS', SYSCUTCDATETIME())",
 											"type": "Expression"
 										}
 									}
@@ -108,7 +112,7 @@
 							}
 						},
 						{
-							"name": "Script2",
+							"name": "Update  Status",
 							"type": "Script",
 							"dependsOn": [
 								{
@@ -126,8 +130,20 @@
 								"secureInput": false
 							},
 							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "LS_AzureSqlDatabase",
+								"type": "LinkedServiceReference"
+							},
 							"typeProperties": {
-								"scripts": [],
+								"scripts": [
+									{
+										"type": "Query",
+										"text": {
+											"value": "update ctrl.audit_log \nset status = 'FAILED', end_time=SYSCUTCDATETIME\nwhere adf_run_id=@{pipeline().parameters.adf_run_id} and table_id=@{item().table_id}",
+											"type": "Expression"
+										}
+									}
+								],
 								"scriptBlockExecutionTimeout": "02:00:00"
 							}
 						}
@@ -140,13 +156,9 @@
 				"type": "string",
 				"defaultValue": "neon_postgres"
 			},
-			"table_name": {
+			"adf_run_id": {
 				"type": "string",
-				"defaultValue": "table_config"
-			},
-			"schema": {
-				"type": "string",
-				"defaultValue": "ctrl"
+				"defaultValue": "a1"
 			}
 		},
 		"variables": {
