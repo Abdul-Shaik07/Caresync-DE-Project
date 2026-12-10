@@ -55,7 +55,7 @@
 							"type": "ExecutePipeline",
 							"dependsOn": [
 								{
-									"activity": "Update Status InProgress",
+									"activity": "Insert In_Progress",
 									"dependencyConditions": [
 										"Succeeded"
 									]
@@ -84,7 +84,7 @@
 							}
 						},
 						{
-							"name": "Update Status InProgress",
+							"name": "Insert In_Progress",
 							"type": "Script",
 							"dependsOn": [],
 							"policy": {
