@@ -314,7 +314,7 @@
 				}
 			},
 			{
-				"name": "Checking Load Type and Update watermark",
+				"name": "Checking Load Type and Update Watermark",
 				"type": "IfCondition",
 				"dependsOn": [
 					{
